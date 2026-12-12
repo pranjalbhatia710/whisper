@@ -199,13 +199,24 @@ class SubtitlesWriter(ResultWriter):
                 subtitle_end = self.format_timestamp(subtitle[-1]["end"])
                 subtitle_text = "".join([word["word"] for word in subtitle])
                 if highlight_words:
-                    last = subtitle_start
+                    last_end = None
                     all_words = [timing["word"] for timing in subtitle]
                     for i, this_word in enumerate(subtitle):
-                        start = self.format_timestamp(this_word["start"])
-                        end = self.format_timestamp(this_word["end"])
-                        if last != start:
-                            yield last, start, subtitle_text
+                        word_start, word_end = this_word["start"], this_word["end"]
+                        if word_end <= word_start:
+                            continue
+                        start = self.format_timestamp(word_start)
+                        end = self.format_timestamp(word_end)
+                        if start == end:  # Rounded to the same millisecond.
+                            continue
+
+                        # Overlapping words may end out of order. Only fill real gaps.
+                        if last_end is not None and last_end < word_start:
+                            gap_start = self.format_timestamp(last_end)
+                            if gap_start != start:
+                                yield gap_start, start, subtitle_text
+                        if last_end is None or word_end > last_end:
+                            last_end = word_end
 
                         yield start, end, "".join(
                             [
@@ -217,7 +228,6 @@ class SubtitlesWriter(ResultWriter):
                                 for j, word in enumerate(all_words)
                             ]
                         )
-                        last = end
                 else:
                     yield subtitle_start, subtitle_end, subtitle_text
         else:
