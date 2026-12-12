@@ -530,7 +530,9 @@ class EnglishTextNormalizer:
 
         s = re.sub(r"[<\[][^>\]]*[>\]]", "", s)  # remove words between brackets
         s = re.sub(r"\(([^)]+?)\)", "", s)  # remove words between parenthesis
-        s = re.sub(self.ignore_patterns, "", s)
+        # Keep millimeters before removing fillers. A standalone 1 normalizes to "one".
+        measurement = r"(?P<unit>(?:[0-9]|\bone)\s+mm\b(?!-hmm\b))"
+        s = re.sub(measurement + "|" + self.ignore_patterns, r"\g<unit>", s)
         s = re.sub(r"\s+'", "'", s)  # when there's a space before an apostrophe
 
         for pattern, replacement in self.replacers.items():

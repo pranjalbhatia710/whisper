@@ -89,6 +89,17 @@ def test_spelling_normalizer():
     assert std("cancelation") == "cancellation"
 
 
+def test_millimeters_and_hesitations():
+    std = EnglishTextNormalizer()
+    assert std("10 mm") == std("10mm") == "10 mm"
+    assert std("a 2.5\u202fmm drill") == "a 2.5 mm drill"
+    assert std("it was mm raining") == "it was raining"
+    assert std("10, mm, maybe") == "10 maybe"
+    assert std("10 mm-hmm, sure") == "10 sure"
+    assert std("1 mm") == std("one mm") == "one mm"
+    assert std(std("1mm")) == "one mm"
+
+
 def test_text_normalizer():
     std = EnglishTextNormalizer()
     assert std("Let's") == "let us"
